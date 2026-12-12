@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resetare parolă · Viralio</title>
+  <style>
+    :root { color-scheme: dark; --green: #3ddc97; --text: #e8eef7; --muted: #9aa7b8; --border: rgba(255,255,255,.14); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      font: 15px/1.5 system-ui, sans-serif; color: var(--text);
+      background: radial-gradient(circle at 20% 0%, #16352a, #080b11 55%); }
+    .card { width: min(420px, 100%); padding: 26px; border: 1px solid var(--border); border-radius: 20px;
+      background: rgba(10,14,22,.86); box-shadow: 0 24px 80px rgba(0,0,0,.45); }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p { margin: 0 0 18px; color: var(--muted); }
+    label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 700; }
+    input { width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px;
+      background: #0b0e15; color: var(--text); font: inherit; }
+    input:focus { outline: 2px solid rgba(61,220,151,.5); outline-offset: 1px; }
+    button { width: 100%; margin-top: 20px; padding: 13px 16px; border: 0; border-radius: 12px;
+      background: var(--green); color: #06110c; font: inherit; font-weight: 800; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .msg { min-height: 1.4em; margin: 14px 0 0; font-size: 13px; color: #ff9b9b; }
+    .msg.ok { color: var(--green); }
+    a { color: var(--green); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Alege o parolă nouă</h1>
+    <p>Linkul expiră după o oră. Dacă nu l-ai cerut tu, ignoră mesajul.</p>
+    <form id="resetForm">
+      <input id="token" type="hidden">
+      <label for="password">Parolă nouă</label>
+      <input id="password" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="confirm">Confirmă parola</label>
+      <input id="confirm" type="password" minlength="8" autocomplete="new-password" required>
+      <button id="submit" type="submit">Actualizează parola</button>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+    <p><a href="/">Înapoi la Viralio</a></p>
+  </main>
+  <script>
+    var params = new URLSearchParams(location.search);
+    var token = params.get("token") || "";
+    var tokenField = document.getElementById("token");
+    var password = document.getElementById("password");
+    var confirm = document.getElementById("confirm");
+    var form = document.getElementById("resetForm");
+    var msg = document.getElementById("msg");
+    var submit = document.getElementById("submit");
+    tokenField.value = token;
+    if (!token) {
+      msg.textContent = "Linkul lipsește. Cere un link nou din aplicație.";
+      submit.disabled = true;
+    }
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      msg.className = "msg";
+      msg.textContent = "";
+      if (password.value !== confirm.value) {
+        msg.textContent = "Parolele nu se potrivesc.";
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = "Se actualizează…";
+      fetch("/api/reset-password", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({token: token, password: password.value}),
+      })
+        .then(function (response) { return response.json().then(function (data) { return {ok: response.ok, data: data}; }); })
+        .then(function (result) {
+          if (!result.ok) throw new Error(result.data.message || "Actualizarea a eșuat.");
+          msg.className = "msg ok";
+          msg.textContent = "Parola a fost schimbată. Deschide Viralio și intră cu parola nouă.";
+          form.hidden = true;
+        })
+        .catch(function (error) {
+          msg.className = "msg";
+          msg.textContent = error.message || "Actualizarea a eșuat.";
+          submit.disabled = false;
+          submit.textContent = "Actualizează parola";
+        });
+    });
+  </script>
+</body>
+</html>

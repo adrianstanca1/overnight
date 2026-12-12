@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Viralio — Agent pentru imagini, clipuri, voce și site-uri</title>
+  <meta name="description" content="Agent de creație pentru imagini, clipuri și chat. Generare reală prin backend; checkout-ul nu este încă configurat.">
+  <link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="statusbar" aria-hidden="true">
+    <span id="clock">04:44</span>
+    <span class="status-items">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l1.8 4.6L18.5 5l-1.7 4.3L22 11l-4.6 1.4L18 17l-4.4-1.6L12 20l-1.8-4.6L6 17l1.7-4.3L2 11l4.6-1.4l3.2 1.4z"/></svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11h2v2h-2z" fill="currentColor"/></svg>
+      <span class="battery">82%</span>
+    </span>
+  </div>
+
+  <header class="appbar">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Deschide meniul" aria-expanded="false" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="#home" aria-label="Viralio, încap la casă">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Viralio</span>
+    </a>
+    <div class="appbar-right">
+      <a class="appbar-nav" href="#explore">Exploreaza</a>
+      <span class="price-pill" id="pricingPill">Pricing 30% OFF</span>
+      <span class="avatar avatar-sm" aria-label="Profilul lui Adrian">A</span>
+      <button class="upgrade-btn" id="upgradeTop" type="button">Upgrade</button>
+    </div>
+  </header>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="drawer" id="drawer" aria-label="Meniu" hidden>
+    <div class="drawer-head">
+      <a class="brand" href="#home" id="drawerBrand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Viralio</span>
+      </a>
+      <button class="icon-btn" id="closeDrawer" type="button" aria-label="Închide meniul">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <button class="create-big" id="createBig" type="button">
+      <span class="plus">+</span> Create
+    </button>
+
+    <nav class="drawer-nav" aria-label="Meniu principal">
+      <a href="#home">Explore</a>
+      <a href="#explore">Viralio Agent <span class="tag tag-new">NEW</span></a>
+      <a href="#chat">Chat</a>
+      <button type="button" data-toast="MCP in Claude — demo: lansare nu este activă.">MCP in Claude <span class="tag tag-try">Try it</span></button>
+      <button type="button" data-tool="clips-long">Clips from long videos <span class="tag tag-new">NEW</span></button>
+      <button type="button" data-toast="Prompt from photo — demo: gratuit, 2 credite.">Prompt from photo <span class="tag tag-free">FREE</span></button>
+      <a href="#tools">Community</a>
+      <a href="#styles">Tutorials</a>
+      <a href="#tools">Assets</a>
+      <button type="button" data-toast="What's new — demo: nu există cel mai recent update.">What's new</button>
+      <button type="button" data-toast="Help — demo: centrul de ajutor nu este conectat.">Help</button>
+      <button type="button" data-toast="Notifications — demo: nu sunt notificări.">Notifications <span class="tag tag-new">1/3</span></button>
+    </nav>
+
+    <div class="drawer-tools">
+      <p class="drawer-sub">Tools</p>
+      <a href="#tools">Images</a>
+      <a href="#tools">Video</a>
+      <a href="#tools">Audio</a>
+      <a href="#styles">Styles</a>
+    </div>
+
+    <div class="drawer-user">
+      <span class="avatar" id="drawerAvatar">G</span>
+      <div class="drawer-user-text">
+        <strong id="drawerName">Guest</strong>
+        <span id="drawerCredits">26 credits</span>
+      </div>
+      <button class="upgrade-btn small" id="accountDrawerBtn" type="button">Cont</button>
+    </div>
+
+    <div class="backend-status" id="backendStatus">
+      <span class="status-dot" id="backendStatusDot" aria-hidden="true"></span>
+      <span id="backendStatusText">Backend: demo</span>
+    </div>
+
+    <nav class="drawer-legal" aria-label="Legal și checkout">
+      <a href="/terms">Termeni</a>
+      <a href="/privacy">Confidențialitate</a>
+      <a href="/cookies">Cookie-uri</a>
+      <a href="/checkout">Checkout — neconfigurat</a>
+    </nav>
+  </aside>
+
+  <main class="screen active" id="view-home" data-view="home">
+    <section class="home-greet">
+      <p class="greeting">CE CREĂM AZI?</p>
+      <h1 class="sr-only">Creează imagini, clipuri, voce și site-uri</h1>
+
+      <form class="prompt-card" id="promptForm">
+        <div class="prompt-meta">
+          <span class="chip">Viralio</span>
+          <span class="prompt-hint">Tools / Apps</span>
+        </div>
+        <label class="sr-only" for="promptInput">Ce vrei să creezi?</label>
+        <textarea id="promptInput" rows="2" placeholder="Tell me what you want to make, or drop a photo here..."></textarea>
+        <div class="prompt-foot">
+          <span class="fine">Generare reală. Creditul de oaspete se folosește după lucrare.</span>
+          <button class="send-btn" type="submit" aria-label="Trimite ideea">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="banner">
+        <strong>MAKE IMAGES, CLIPS, VOICE AND WEBSITES</strong>
+        <span>— FROM A SINGLE CONVERSATION.</span>
+      </div>
+
+      <div class="filters" role="tablist" aria-label="Filtruri">
+        <button class="filter active" type="button" role="tab" aria-selected="true">All</button>
+        <button class="filter" type="button" role="tab" aria-selected="false">Images &amp; clips</button>
+        <button class="filter" type="button" role="tab" aria-selected="false">Editing</button>
+        <button class="filter" type="button" role="tab" aria-selected="false">Websites</button>
+        <button class="filter" type="button" role="tab" aria-selected="false">Styles</button>
+      </div>
+
+      <section class="account-block">
+        <div class="section-label">Your account</div>
+        <div class="account-card">
+          <div class="account-thumb" aria-hidden="true"></div>
+          <div class="account-copy">
+            <span class="tiny" id="accountRole">Guest profile</span>
+            <strong id="accountName">Guest</strong>
+            <span class="tiny"><span id="creditText">26</span> credits · free</span>
+          </div>
+          <button class="small-btn" id="accountCardBtn" type="button">Cont</button>
+        </div>
+      </section>
+
+      <section class="install-banner">
+        <span class="install-icon" aria-hidden="true">⤓</span>
+        <div class="install-copy">
+          <strong>Instalare Viralio ca aplicație</strong>
+          <span>Apasă butonul, Distribuie, apoi Adauga pe ecranul principal.</span>
+        </div>
+        <button class="small-btn" type="button" data-toast="Adaugă Viralio pe ecranul principal din meniul browser.">Adauga</button>
+      </section>
+
+      <section class="quick-grid" aria-label="Unelte rapide">
+        <button class="quick-tile" type="button" data-go="create"><span class="quick-icon">◫</span><span>Images</span></button>
+        <button class="quick-tile" type="button" data-go="create"><span class="quick-icon">▷</span><span>Clips</span></button>
+        <button class="quick-tile" type="button" data-go="create"><span class="quick-icon">▶</span><span>Video</span></button>
+        <button class="quick-tile" type="button" data-go="styles"><span class="quick-icon">✦</span><span>Styles</span></button>
+        <button class="quick-tile" type="button" data-go="tools"><span class="quick-icon">▦</span><span>Tools</span></button>
+        <button class="quick-tile" type="button" data-go="tools"><span class="quick-icon">4K</span><span>Upscaler</span></button>
+      </section>
+    </section>
+  </main>
+
+  <main class="screen" id="view-explore" data-view="explore" hidden>
+    <div class="subbar">
+      <button class="icon-btn" type="button" data-back aria-label="Înapoi">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>Explorează</h2>
+      <button class="mini-upgrade" id="upgradeSub1" type="button">Upgrade</button>
+    </div>
+
+    <div class="explore-scroll">
+      <section class="cat-block">
+        <div class="cat-head"><h3>Aplicații</h3><span>10 unelte</span></div>
+        <div class="cat-list">
+          <button type="button" data-toast="Viralio Agent — demo: se deschide un gol de creație."><span>Viralio Agent</span><span class="tag tag-new">NEW</span></button>
+          <button type="button" data-toast="Media Studio PRO — demo: lansare nu este activă.">Media Studio PRO</button>
+          <button type="button" data-tool="all-in-one">All In One</button>
+          <button type="button" data-toast="Auto Pipeline AI — demo: lansare nu este activă.">Auto Pipeline AI</button>
+          <button type="button" data-toast="Voice Studio PRO — demo: lansare nu este activă.">Voice Studio PRO</button>
+          <button type="button" data-toast="Audio Slicer AI — demo: lansare nu este activă.">Audio Slicer AI</button>
+          <button type="button" data-toast="Caption Eraser — demo: lansare nu este activă.">Caption Eraser</button>
+          <button type="button" data-toast="YT Downloader — demo: lansare nu este activă.">YT Downloader</button>
+          <button type="button" data-toast="MCP pentru Claude — demo: încearcă din meniul lateral.">MCP pentru Claude <span class="tag tag-try">Try it</span></button>
+          <button type="button" data-toast="Curs Social Media — demo: lansare nu este activă.">Curs Social Media</button>
+        </div>
+      </section>
+
+      <section class="cat-block">
+        <div class="cat-head"><h3>Imagini AI</h3><span>8 modele</span></div>
+        <div class="cat-list">
+          <button type="button" data-toast="Nano Banana — demo: model de imagine.">Nano Banana</button>
+          <button type="button" data-toast="Nano Banana 2.1 — demo: model de imagine.">Nano Banana 2.1</button>
+          <button type="button" data-toast="Nano Banana Pro — demo: model de imagine.">Nano Banana Pro</button>
+          <button type="button" data-toast="Grok Imagine — viteză — demo: model de video.">Grok Imagine — viteză</button>
+          <button type="button" data-toast="Grok Imagine — calitate — demo: model de video.">Grok Imagine — calitate</button>
+          <button type="button" data-toast="GPT Image 1.5 — demo: model de imagine.">GPT Image 1.5</button>
+          <button type="button" data-toast="GPT Image 2 — demo: model de imagine.">GPT Image 2</button>
+          <button type="button" data-toast="Flux 2 Pro — demo: model de imagine.">Flux 2 Pro</button>
+        </div>
+      </section>
+
+      <section class="cat-block">
+        <div class="cat-head"><h3>Video AI</h3><span>10 modele</span></div>
+        <div class="cat-list">
+          <button type="button" data-toast="Veo 3.1 — demo: model de video.">Veo 3.1</button>
+          <button type="button" data-toast="Grok Video 480p — demo: model de video.">Grok Video 480p</button>
+          <button type="button" data-toast="Grok Video 720p — demo: model de video.">Grok Video 720p</button>
+          <button type="button" data-toast="Kling 3.0 — demo: model de video.">Kling 3.0</button>
+          <button type="button" data-toast="Kling O1 — demo: model de video.">Kling O1</button>
+          <button type="button" data-toast="Kling 2.6 + Audio — demo: model de video.">Kling 2.6 + Audio</button>
+          <button type="button" data-toast="Kling 2.5 — demo: model de video.">Kling 2.5</button>
+          <button type="button" data-toast="Kling 2.1 — demo: model de video.">Kling 2.1</button>
+          <button type="button" data-toast="Kling Motion — demo: model de video.">Kling Motion</button>
+          <button type="button" data-toast="Kling LipSync — demo: model de video.">Kling LipSync</button>
+        </div>
+      </section>
+
+      <section class="cat-block">
+        <div class="cat-head"><h3>Companie</h3><span>5 linkuri</span></div>
+        <div class="cat-list">
+          <button type="button" data-toast="Credite & Prețuri — deschide prețurile.">Credite &amp; Prețuri</button>
+          <button type="button" data-toast="Blog — demo: articole nu sunt încărcate.">Blog</button>
+          <button type="button" data-toast="Tutoriale — demo: tutoriale nu sunt încărcate.">Tutoriale</button>
+          <button type="button" data-toast="Centru de ajutor — demo: ajutor nu este conectat.">Centru de ajutor</button>
+          <button type="button" data-toast="Ce e nou — demo: nu există cel mai recent update.">Ce e nou</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <main class="screen" id="view-create" data-view="create" hidden>
+    <div class="subbar create-bar">
+      <button class="icon-btn" type="button" data-back aria-label="Înapoi">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <a class="brand small" href="#home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Viralio</span></a>
+      <div class="create-bar-right">
+        <span class="price-pill">Pricing 30% OFF</span>
+        <span class="avatar avatar-sm">A</span>
+        <button class="icon-btn" id="menuBtn2" type="button" aria-label="Deschide meniul" aria-expanded="false" aria-controls="drawer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="create-scroll">
+      <div class="mode-switch" role="tablist" aria-label="Tip de creare">
+        <button class="mode active" type="button" role="tab" aria-selected="true" data-mode="video">Video</button>
+        <button class="mode" type="button" role="tab" aria-selected="false" data-mode="image">Image</button>
+      </div>
+
+      <form class="prompt-card create-prompt" id="createPromptForm">
+        <div class="prompt-meta">
+          <span class="chip">Create</span>
+          <span class="prompt-hint" id="createPromptHint">Video</span>
+        </div>
+        <label class="sr-only" for="createPrompt">Ce vrei să creezi?</label>
+        <textarea id="createPrompt" rows="2" placeholder="Descrie ce vrei să faci sau alege un fișier mai jos."></textarea>
+        <div class="prompt-foot">
+          <span class="fine">Generare reală. Creditul de oaspete se folosește după lucrare.</span>
+          <button class="send-btn" id="createPromptSend" type="submit" aria-label="Generate">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="tabs" role="tablist" aria-label="Moduri">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="history">History</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="how">How it works</button>
+      </div>
+
+      <section class="create-pane" id="paneHistory">
+        <div class="pane-head">
+          <h3>Recent generations</h3>
+          <span class="tiny">Real</span>
+        </div>
+        <div class="history-list" id="historyList" aria-live="polite"></div>
+      </section>
+
+      <section class="create-pane" id="paneHow" hidden>
+        <div class="pane-head">
+          <h3>How it works</h3>
+          <span class="tiny">Demo</span>
+        </div>
+        <ol class="steps">
+          <li><strong>1. Describe</strong><p>Scrie ce vrei sau încarcă o imagine. Poți începe și doar cu text.</p></li>
+          <li><strong>2. Choose</strong><p>Alege modelul, formatul și calitatea. Costul se arată înainte de generare.</p></li>
+          <li><strong>3. Generate</strong><p>Apasă generare. Rezultatul real este salvat și apare în istoricul tău.</p></li>
+        </ol>
+      </section>
+
+      <section class="upload-card">
+        <label class="upload-preview" id="uploadPreview" for="uploadInput">
+          <span class="upload-icon">＋</span>
+          <span class="upload-text" id="uploadText">UPLOAD IMAGE OR VIDEO</span>
+          <span class="upload-sub" id="uploadSub">Click to choose a file, or paste an image.</span>
+        </label>
+        <input type="file" id="uploadInput" accept="image/*,video/*" hidden>
+        <div class="upload-actions">
+          <button class="small-btn" id="uploadBtn" type="button">Choose file</button>
+          <button class="small-btn" id="clearUpload" type="button" hidden>Clear</button>
+        </div>
+        <div class="upload-note">Add an image or video <strong>OPTIONAL</strong> — use your own file for upscale or a clip, or start from text and describe the scene.</div>
+      </section>
+
+      <section class="option-card" id="videoOptions">
+        <div class="option-head"><span class="option-num">02</span><span class="option-title">Choose a model</span></div>
+        <p class="option-text">Pick a model, describe what you want to see, then set the length, format (9:16 or 16:9) and quality. The cost shows on the Generate button.</p>
+
+        <label class="field">
+          <span>Model</span>
+          <select id="modelSelect">
+            <option>Veo 3.1</option>
+            <option>Kling 2.6 + Audio</option>
+            <option>Kling 3.0</option>
+            <option>Grok Video 720p</option>
+          </select>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Format</span>
+            <select id="formatSelect">
+              <option>9:16 vertical</option>
+              <option>16:9 horizontal</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Quality</span>
+            <select id="qualitySelect">
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Length</span>
+          <select id="lengthSelect">
+            <option>5 seconds</option>
+            <option>8 seconds</option>
+            <option>10 seconds</option>
+          </select>
+        </label>
+
+        <div class="cost-line"><span>Cost estimate</span><strong id="videoCost">3 credits</strong></div>
+      </section>
+
+      <section class="option-card" id="imageOptions" hidden>
+        <div class="option-head"><span class="option-num">02</span><span class="option-title">Choose an image model</span></div>
+        <p class="option-text">Pick an image model, then choose the aspect ratio and quality. The cost shows on the generate button.</p>
+
+        <label class="field">
+          <span>Model</span>
+          <select id="imageModelSelect">
+            <option>Nano Banana Pro</option>
+            <option>GPT Image 2</option>
+            <option>Flux 2 Pro</option>
+          </select>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Aspect</span>
+            <select id="imageAspectSelect">
+              <option>9:16 vertical</option>
+              <option>1:1 square</option>
+              <option>16:9 horizontal</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Quality</span>
+            <select id="imageQualitySelect">
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="cost-line"><span>Cost estimate</span><strong id="imageCost">2 credits</strong></div>
+      </section>
+
+      <button class="generate-btn" id="generateBtn" type="button">SCRIE IDEEA ȘI GENEREAZĂ</button>
+      <p class="fine center" id="generateNote">Describe an idea or choose a file, then generate.</p>
+      <div class="result-card" id="resultCard" hidden>
+        <div class="result-head">
+          <strong id="resultTitle">Generation complete</strong>
+          <a class="small-btn" id="resultLink" href="#" target="_blank" rel="noreferrer">Open</a>
+        </div>
+        <img id="resultImage" alt="Generation result" hidden>
+        <video id="resultVideo" controls hidden></video>
+      </div>
+    </div>
+  </main>
+
+  <main class="screen" id="view-styles" data-view="styles" hidden>
+    <div class="subbar">
+      <button class="icon-btn" type="button" data-back aria-label="Înapoi">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>Styles</h2>
+      <button class="mini-upgrade" id="upgradeSub2" type="button">Upgrade</button>
+    </div>
+
+    <div class="styles-scroll">
+      <p class="screen-note">Alege un stil pentru imagine sau clip. Poți schimba stilul oricând.</p>
+      <div class="style-grid">
+        <button class="style-card" type="button" data-style="Sign-up landing page" data-cat="Skill">
+          <span class="style-thumb skill-thumb" aria-hidden="true"></span>
+          <span class="style-meta"><strong>Sign-up landing page</strong><em>Skill</em></span>
+        </button>
+        <button class="style-card" type="button" data-style="Anime" data-cat="Style">
+          <span class="style-thumb anime-thumb" aria-hidden="true"></span>
+          <span class="style-meta"><strong>Anime</strong><em>Style</em></span>
+        </button>
+        <button class="style-card" type="button" data-style="Cinematic" data-cat="Style">
+          <span class="style-thumb cinematic-thumb" aria-hidden="true"></span>
+          <span class="style-meta"><strong>Cinematic</strong><em>Style</em></span>
+        </button>
+        <button class="style-card" type="button" data-style="Editorial / fashion" data-cat="Style">
+          <span class="style-thumb editorial-thumb" aria-hidden="true"></span>
+          <span class="style-meta"><strong>Editorial / fashion</strong><em>Style</em></span>
+        </button>
+        <button class="style-card" type="button" data-style="Clay (claymation)" data-cat="Style">
+          <span class="style-thumb clay-thumb" aria-hidden="true"></span>
+          <span class="style-meta"><strong>Clay (claymation)</strong><em>Style</em></span>
+        </button>
+        <button class="style-card" type="button" data-style="Pixel art" data-cat="Style">
+          <span class="style-thumb pixel-thumb" aria-hidden="true"></span>
+          <span class="style-meta"><strong>Pixel art</strong><em>Style</em></span>
+        </button>
+      </div>
+
+      <div class="style-preview" id="stylePreview">
+        <div class="preview-art" aria-hidden="true"></div>
+        <div class="preview-copy">
+          <span class="tiny">Stil selectat</span>
+          <strong id="previewName">Anime</strong>
+          <span class="tiny">Preview static. Nu se generează imagini.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main class="screen" id="view-tools" data-view="tools" hidden>
+    <div class="subbar tools-bar">
+      <button class="icon-btn" type="button" data-back aria-label="Înapoi">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>Tools</h2>
+      <button class="mini-upgrade" id="upgradeSub3" type="button">Upgrade</button>
+    </div>
+
+    <div class="tools-scroll">
+      <div class="tool-grid">
+        <button class="tool-card" type="button" data-tool="remove-background">
+          <span class="tool-preview remove-bg" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Remove background</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="upscale-4k">
+          <span class="tool-preview upscale" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Upscale to 4K</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="subtitles">
+          <span class="tool-preview subtitles" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Remove burned-in subtitles</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="image">
+          <span class="tool-preview image" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Image</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="short-clip">
+          <span class="tool-preview clip" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Short clip</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="clip-from-image">
+          <span class="tool-preview clip-image" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Clip from your image</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="clips-long">
+          <span class="tool-preview clip" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>Clips from long videos</strong><em>Tool</em></span>
+        </button>
+        <button class="tool-card" type="button" data-tool="all-in-one">
+          <span class="tool-preview all" aria-hidden="true"></span>
+          <span class="tool-meta"><strong>All In One</strong><em>Tool</em></span>
+        </button>
+      </div>
+      <p class="screen-note">Uneltele marcate disponibile sunt reale. Remove background cere rembg instalat local; Remove subtitles curăță o zonă fixă, fără detecție automată.</p>
+    </div>
+  </main>
+
+  <main class="screen" id="view-chat" data-view="chat" hidden>
+    <div class="subbar chat-bar">
+      <button class="icon-btn" type="button" data-back aria-label="Înapoi">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>Agent</h2>
+      <button class="mini-upgrade" id="upgradeSub4" type="button">Upgrade</button>
+    </div>
+
+    <div class="chat-scroll" id="chatScroll">
+      <p class="chat-day">Astăzi</p>
+      <div class="msg bot"><span class="who">Viralio</span>Bună! Scrie o idee sau o întrebare.</div>
+    </div>
+
+    <form class="chat-composer" id="chatForm">
+      <label class="sr-only" for="chatInput">Mesaj pentru agent</label>
+      <input id="chatInput" type="text" placeholder="Scrie un mesaj..." autocomplete="off">
+      <button class="send-btn" type="submit" aria-label="Trimite mesaj">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+    <p class="fine center" id="chatNote">Real chat: messages go to the backend and are answered by a language model.</p>
+  </main>
+</div>
+
+<div class="modal" id="pricingModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pricingTitle">
+    <div class="modal-head">
+      <h2 id="pricingTitle">Credite &amp; Prețuri</h2>
+      <button class="icon-btn" id="closePricing" type="button" aria-label="Închide">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-text">Ofertă -30% la planul Pro, primul lună. Checkout nu este încă configurat.</p>
+    <div class="plan"><div><strong>Starter</strong><span>50 credits / lună</span></div><strong>$9</strong></div>
+    <div class="plan featured"><div><strong>Pro</strong><span>500 credits / lună</span></div><strong>$29</strong></div>
+    <div class="plan"><div><strong>Business</strong><span>2.000 credits / lună</span></div><strong>$99</strong></div>
+    <button class="generate-btn" id="choosePlan" type="button">Alege Pro</button>
+    <p class="fine center">Plata nu este configurată. Alegerea unui plan nu percepe nimic și creditul de oaspete rămâne disponibil.</p>
+    <p class="fine center"><a href="/checkout?plan=pro">Deschide checkout — neconfigurat</a></p>
+    <p class="fine center">Legal: <a href="/terms">Termeni</a> · <a href="/privacy">Confidențialitate</a> · <a href="/cookies">Cookie-uri</a></p>
+  </div>
+</div>
+
+<div class="modal" id="toolModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="toolTitle">
+    <div class="modal-head">
+      <h2 id="toolTitle">Unelua</h2>
+      <button class="icon-btn" id="closeTool" type="button" aria-label="Închide">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-text" id="toolDesc"></p>
+    <ul class="tool-features" id="toolFeatures"></ul>
+    <div class="tool-meta-line"><span>Scale</span><strong id="toolStat"></strong></div>
+    <div class="tool-meta-line"><span>Cost</span><strong id="toolCredits"></strong></div>
+    <button class="generate-btn" id="useTool" type="button">Use in Create</button>
+    <p class="fine center" id="toolStatus">Disponibil în Crează.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal" id="accountModal" hidden>
+    <div class="modal-card account-modal-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <button class="icon-btn modal-close" id="closeAccount" type="button" aria-label="Închide">×</button>
+      <h2 id="accountTitle">Contul tău</h2>
+      <p class="fine" id="accountSub">Intră cu un cont existent sau creează unul nou.</p>
+      <div class="account-tabs" role="tablist" aria-label="Cont">
+        <button type="button" class="active" data-account-tab="login" role="tab">Intră</button>
+        <button type="button" data-account-tab="signup" role="tab">Creează cont</button>
+        <button type="button" data-account-tab="reset" role="tab">Resetare parolă</button>
+      </div>
+      <form id="accountForm" class="account-form">
+        <label for="accountEmail">Email</label>
+        <input id="accountEmail" type="email" autocomplete="email" required>
+        <label for="accountPassword">Parolă</label>
+        <input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required>
+        <button class="link-btn" id="forgotPassword" type="button">Ai uitat parola?</button>
+        <button class="generate-btn" id="accountSubmit" type="submit">Intră</button>
+      </form>
+      <div id="accountReset" hidden>
+        <label for="resetEmail">Email</label>
+        <input id="resetEmail" type="email" autocomplete="email" required>
+        <button class="generate-btn" id="sendReset" type="button">Trimite link de resetare</button>
+        <p class="fine" id="resetMsg" role="status"></p>
+      </div>
+      <div id="verifyPanel" hidden>
+        <p class="fine">Confirmă emailul pentru a continua.</p>
+        <button class="small-btn" id="resendVerification" type="button">Retrimite emailul de verificare</button>
+      </div>
+      <p class="fine" id="accountMsg" role="status"></p>
+      <div id="accountLoggedIn" hidden>
+        <p class="fine" id="accountLoggedText"></p>
+        <button class="small-btn" id="transferGuest" type="button">Transferă creditul și istoricul guest</button>
+        <button class="small-btn" id="resendVerificationLogged" type="button" hidden>Retrimite emailul de verificare</button>
+        <button class="small-btn" id="logoutAccount" type="button">Ieșire</button>
+      </div>
+    </div>
+  </div>
+<script src="checkout.js?v=7"></script>
+<script src="app.js?v=11"></script>
+</body>
+</html>

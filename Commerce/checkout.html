@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checkout — neconfigurat | Viralio</title>
+  <meta name="description" content="Pagina de checkout pentru adaptatorul de plăți. În această versiune checkout-ul nu este configurat și nu se procesează plăți.">
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body class="legal-page checkout-page">
+<div class="legal-shell">
+  <header class="legal-header">
+    <a class="brand" href="/" aria-label="Viralio, încap la app">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Viralio</span>
+    </a>
+    <a class="small-btn" href="/">Înapoi în app</a>
+  </header>
+
+  <section class="checkout-banner" id="checkoutBanner" role="alert">
+    <strong>Adapter checkout: neconfigurat</strong>
+    <span>Niciun provider de checkout nu este conectat în această versiune. Nu se percepe nicio sumă, nu se colectează date de card și nu se trimit date de card către un provider.</span>
+  </section>
+
+  <main class="checkout-card" aria-labelledby="checkoutTitle">
+    <p class="legal-kicker">Rezumat comenzii</p>
+    <h1 id="checkoutTitle">Checkout — prototip</h1>
+    <p class="legal-meta">Plan selectat: <strong id="checkoutPlan">Pro</strong> · ID: <span id="checkoutPlanId">pro</span></p>
+    <p class="fine">Poți schimba planul din URL, ex: <a href="/checkout?plan=starter">Starter</a> · <a href="/checkout?plan=pro">Pro</a> · <a href="/checkout?plan=business">Business</a>. Aceasta nu pornește nicio plată.</p>
+
+    <div class="checkout-row">
+      <span>Credite / lună</span>
+      <strong id="checkoutCredits">500</strong>
+    </div>
+    <div class="checkout-row">
+      <span>Preț afișat în app</span>
+      <strong id="checkoutPrice">$29 / lună</strong>
+    </div>
+    <div class="checkout-row">
+      <span>Statut plată</span>
+      <strong id="checkoutPaymentStatus">Neconfigurat — nicio sumă nu se percepe</strong>
+    </div>
+  </main>
+
+  <div class="checkout-status" id="checkoutAdapterStatus" role="status"></div>
+
+  <p class="fine" id="serverStatus">Se verifică serverul…</p>
+
+  <button class="checkout-disabled" id="startCheckout" type="button" disabled>Start checkout — indisponibil</button>
+  <p class="fine center" id="checkoutNote">Pagina nu atinge bilanțul tău de credite. Nu s-a făcut nicio cerere de plată.</p>
+
+  <section class="checkout-next">
+    <h2>Ce trebuie ca checkout-ul să funcționeze</h2>
+    <ul>
+      <li>Un cont la un provider de plăți, cu un mediu de test sau live decis de proprietarul facturării.</li>
+      <li>Identificatorii publici ai planurilor (prețuri) în <code>checkout.js</code>. Nu pune aici cheile secrete.</li>
+      <li>Un adapter de provider în <code>checkout.js</code> și un endpoint server care creează sessia. Secretul rămâne pe server.</li>
+      <li>Reguli clarificate de facturare: refundări, anulare, impozite, facturi și date de card.</li>
+      <li>Paginile legale finalizate și revizuite de un avocat, plus HTTPS/TLS.</li>
+    </ul>
+    <p class="fine">Nu există formular de card în această versiune, intenționat. Datele de card nu sunt colectate, procesate sau trimise.</p>
+  </section>
+
+  <footer class="legal-footer">
+    <p>Viralio — aplicație-prototip. Pagina de checkout este un șablon de integrare, nu un serviciu de plată.</p>
+    <p><a href="/terms">Condiții</a> · <a href="/privacy">Confidențialitate</a> · <a href="/cookies">Cookie-uri</a> · <a href="/">App</a></p>
+  </footer>
+</div>
+
+<script src="checkout.js?v=7"></script>
+<script src="checkout-page.js?v=7"></script>
+</body>
+</html>
