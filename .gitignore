@@ -1,0 +1,10 @@
+**/data/app.db
+**/data/accounts.json
+**/data/sessions.json
+**/data/tokens.json
+**/data/users/
+**/data/users/*
+**/Commerce/data/users/
+**/Media/data/users/
+.env
+.vault/
