@@ -177,7 +177,7 @@ VERIFY_TTL = 24 * 60 * 60
 RESET_TTL = 60 * 60
 RESEND_COOLDOWN = 60
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://85.190.122.27:8002")
-MAIL_FROM = os.environ.get("MAIL_FROM", "onboarding@sendgrid.dev")
+MAIL_FROM = os.environ.get("MAIL_FROM", "onboarding@cortexbuildpro.com")
 VAULT_DIR = Path(
     "/var/lib/openbot/.config/OpenBot/agent-api-keys/.vault/"
     "agent-80dc0c79-26cf-463c-ae1d-cef4a8ebdc49"
@@ -232,8 +232,8 @@ def _fal_key() -> str | None:
     return _read_secret("FAL_API_KEY", VAULT_DIR / "FAL_API_KEY")
 
 
-def _sendgrid_key() -> str | None:
-    return _read_secret("SENDGRID_API_KEY", VAULT_DIR / "SENDGRID_API_KEY")
+def _resend_key() -> str | None:
+    return _read_secret("RESEND_API_KEY", VAULT_DIR / "RESEND_API_KEY")
 
 
 def _download(url: str, path: Path, timeout: int = 180) -> None:
@@ -336,22 +336,24 @@ def _make_video_with_fal(
 
 
 def _send_email(to: str, subject: str, html_body: str, text_body: str) -> None:
-    key = _sendgrid_key()
+    key = _resend_key()
     if not key:
-        raise RuntimeError("SENDGRID_API_KEY is not set")
+        raise RuntimeError("RESEND_API_KEY is not set")
     body = {
-        "personalizations": [{"to": [{"email": to}]}],
-        "from": {"email": MAIL_FROM, "name": "Viralio"},
+        "from": MAIL_FROM,
+        "to": [to],
         "subject": subject,
-        "content": [
-            {"type": "text/plain", "value": text_body},
-            {"type": "text/html", "value": html_body},
-        ],
+        "text": text_body,
+        "html": html_body,
     }
     request = Request(
-        "https://api.sendgrid.com/v3/mail/send",
+        "https://api.resend.com/emails",
         data=json.dumps(body).encode(),
-        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+        headers={
+            "Authorization": "Bearer " + key,
+            "Content-Type": "application/json",
+            "User-Agent": "Viralio/1.0",
+        },
         method="POST",
     )
     try:
@@ -360,8 +362,8 @@ def _send_email(to: str, subject: str, html_body: str, text_body: str) -> None:
     except HTTPError as exc:
         detail = exc.read().decode(errors="replace")[:500]
         if any(word in detail.lower() for word in ("credits", "balance", "quota")):
-            raise RuntimeError("SendGrid needs credits or a higher quota") from exc
-        raise RuntimeError("SendGrid request failed: " + detail[:300]) from exc
+            raise RuntimeError("Resend needs credits or a higher quota") from exc
+        raise RuntimeError("Resend request failed: " + detail[:300]) from exc
 
 
 def _load_tokens() -> dict:
@@ -1922,7 +1924,7 @@ class Handler(BaseHTTPRequestHandler):
                         "background": "rembg" if _rembg_bin() else "unavailable",
                         "subtitles": "ffmpeg-delogo-fixed-area",
                         "ai_video": "fal" if _fal_key() else "not-configured",
-                        "email": "sendgrid" if _sendgrid_key() else "not-configured",
+                        "email": "resend" if _resend_key() else "not-configured",
                     },
                 )
             elif path == "/api/tools":
